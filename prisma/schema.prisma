@@ -1,0 +1,114 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String     @id @default(cuid())
+  stravaId      Int        @unique
+  firstName     String?
+  lastName      String?
+  profileImage  String?
+  accessToken   String
+  refreshToken  String
+  expiresAt     Int
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  activities    Activity[]
+  syncJobs      SyncJob[]
+  settings      UserSettings?
+}
+
+model Activity {
+  id                  String    @id @default(cuid())
+  stravaId            BigInt    @unique
+  userId              String
+  user                User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name                String
+  sportType           String
+  distance            Float
+  movingTime          Int
+  elapsedTime         Int
+  totalElevationGain  Float
+  startDateLocal      DateTime
+  averageSpeed        Float
+  maxSpeed            Float
+  averageHeartrate    Float?
+  maxHeartrate        Float?
+  averageCadence      Float?
+  averageWatts        Float?
+  calories            Float?
+  hasStreams           Boolean   @default(false)
+  streams             Json?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  gradeSpeedStats     GradeSpeedStats[]
+
+  @@index([userId])
+  @@index([startDateLocal])
+  @@index([sportType])
+}
+
+model GradeSpeedStats {
+  id            String   @id @default(cuid())
+  activityId    String
+  activity      Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  gradePercent  Int      // -20 to +25
+  avgSpeed      Float    // km/h
+  minSpeed      Float    // km/h
+  maxSpeed      Float    // km/h
+  pointCount    Int
+  date          DateTime // startDateLocal de l'activité
+
+  @@unique([activityId, gradePercent])
+  @@index([activityId])
+  @@index([gradePercent])
+  @@index([date])
+}
+
+model SyncJob {
+  id          String     @id @default(cuid())
+  userId      String
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status      String     @default("pending") // pending, running, paused, completed, failed
+  totalItems  Int        @default(0)
+  syncedItems Int        @default(0)
+  failedItems Int        @default(0)
+  mode        String     // date_range, sport_type, selection
+  filters     Json?      // { after, before, sportType, activityIds }
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  items       SyncItem[]
+
+  @@index([userId])
+  @@index([status])
+}
+
+model SyncItem {
+  id         String   @id @default(cuid())
+  syncJobId  String
+  syncJob    SyncJob  @relation(fields: [syncJobId], references: [id], onDelete: Cascade)
+  stravaId   BigInt
+  status     String   @default("pending") // pending, synced, failed
+  error      String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([syncJobId, stravaId])
+  @@index([syncJobId])
+  @@index([status])
+}
+
+model UserSettings {
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  enabledSports   Json     @default("[]")    // ["Run", "Ride", "TrailRun"]
+  statsBySport    Json     @default("{}")    // { "Run": ["volume", "pace", ...], "Ride": [...] }
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}

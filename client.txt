@@ -1,0 +1,9 @@
+Secret du client : a5afb17315ed6137a193a23a106fb27bc1db3578
+
+Jeton accès : 5c4afc98055032cd26f76960d7546fa02de90265
+
+Votre jeton d'actualisation : b09b35d6df228cc395be2fe1b6d977e7ee070744
+
+200 demandes toutes les 15 minutes. 2 000 par jour
+
+100 demandes toutes les 15 minutes. 1 000 par jour
