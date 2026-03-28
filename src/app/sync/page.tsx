@@ -126,7 +126,7 @@ export default function SyncPage() {
       if (res.ok) {
         setActivities(data.activities);
         if (data.rateLimits) setRateLimits(data.rateLimits);
-        const nonSynced = new Set(
+        const nonSynced = new Set<number>(
           data.activities
             .filter((a: ActivityItem) => !a.alreadySynced)
             .map((a: ActivityItem) => a.stravaId)

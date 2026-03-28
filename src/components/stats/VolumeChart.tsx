@@ -19,7 +19,8 @@ export default function VolumeChart({ stats }: { stats: Stats }) {
   const [period, setPeriod] = useState<Period>("monthly");
   const [metric, setMetric] = useState<Metric>("distance");
 
-  const data = period === "monthly" ? stats.monthly : stats.weekly;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const data: any[] = period === "monthly" ? stats.monthly : stats.weekly;
   const dateKey = period === "monthly" ? "month" : "week";
   const config = METRIC_CONFIG[metric];
 

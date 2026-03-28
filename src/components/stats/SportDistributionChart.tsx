@@ -18,7 +18,7 @@ export default function SportDistributionChart({ stats }: { stats: Stats }) {
             <PieChart>
               <Pie data={Object.entries(stats.sportDistribution).map(([sport, d]) => ({ name: sport, value: d.count }))}
                 cx="50%" cy="50%" outerRadius={80} innerRadius={40} dataKey="value"
-                label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`} fontSize={11}>
+                label={(props) => `${props.name ?? ''} ${((props.percent ?? 0) * 100).toFixed(0)}%`} fontSize={11}>
                 {Object.keys(stats.sportDistribution).map((_, i) => (
                   <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
                 ))}
